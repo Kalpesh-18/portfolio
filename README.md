@@ -57,7 +57,3 @@ The daily updater in .github/sync_profiles.py saves changed values in content/pr
 - LeetCode totals and skill breakdowns update separately via the public website’s GraphQL endpoint. Requests may be rejected or the schema may change.
 - Hashnode supplies up to twelve recent posts. The two original articles retain archive links when their slugs match.
 - The standalone HTML previews contain a fixed copy of the site. The scheduled updates apply to the GitHub Pages build.
-
-## StatGo
-
-The demo uses 78 synthetic sessions across seven days and five sites. It never reads browser history. The time totals, ranking, heatmap and CSV share the same filtered records. The generator and controls are in projects/statgo.js.
