@@ -1,0 +1,56 @@
+name: Refresh profiles and publish Pages
+on:
+  schedule:
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions: {}
+concurrency:
+  group: portfolio-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: vars.PORTFOLIO_PAGES == 'enabled' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Refresh public data
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python .github/sync_profiles.py
+        continue-on-error: true
+      - run: python check_site.py
+      - name: Preserve last successful snapshots
+        run: |
+          git add content/profiles.js
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Refresh public profile snapshots"
+            git push origin HEAD:"$GITHUB_REF_NAME" || echo "::warning::Could not persist snapshots. Check branch rules."
+          fi
+      - name: Stage public files
+        run: |
+          mkdir _site
+          cp -R index.html gallery.css Resume.pdf .nojekyll assets content projects scripts _site/
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.release.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: release

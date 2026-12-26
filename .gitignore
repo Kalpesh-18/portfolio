@@ -1,0 +1,8 @@
+*.pdf
+!/Resume.pdf
+.env*
+Arrival.html
+*.zip
+*.bundle
+.DS_Store
+__pycache__/
