@@ -425,18 +425,18 @@ trip.addEventListener('wheel',e=>{
  e.preventDefault();const dy=e.deltaY*(e.deltaMode===1?28:e.deltaMode===2?110:1);
  nudge(Math.sign(dy)*Math.min(.115,Math.abs(dy)/1010))
 },{passive:false});
-let start,offset,turn,dir=0,origin;
-trip.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0].clientY:null;origin=progress;turn=offset=start;dir=0},{passive:true});
+let start,offset,turn,dir=0,origin,draggedRoom=false;
+trip.addEventListener('touchstart',e=>{draggedRoom=false;start=e.touches.length===1?e.touches[0].clientY:null;origin=progress;turn=offset=start;dir=0},{passive:true});
 trip.addEventListener('touchmove',e=>{if(start==null||e.touches.length!==1)return;
- const y=e.touches[0].clientY;const delta=offset-y;if(!delta)return;if(Math.sign(delta)!==dir&&Math.abs(delta)>1){turn=offset;dir=Math.sign(delta)}if(!reduced())nudge(delta/(trip.clientHeight*.72));offset=y},{passive:true});
+ const y=e.touches[0].clientY;if(!draggedRoom&&Math.abs(y-start)<=6)return;draggedRoom=true;const delta=offset-y;if(!delta)return;if(Math.sign(delta)!==dir&&Math.abs(delta)>1){turn=offset;dir=Math.sign(delta)}if(!reduced())nudge(delta/(trip.clientHeight*.72));offset=y},{passive:true});
 trip.addEventListener('touchend',()=>{
- if(start!=null&&Math.abs(start-offset)>6){
+ if(start!=null&&draggedRoom){
   const delta=turn-offset;
   if(Math.abs(delta)>42)travel(limit(delta>0?Math.floor(origin+.045)+1:Math.ceil(origin-.045)-1));
   else if(!reduced())travel(Math.round(progress))
  }
  start=null});
-trip.addEventListener('touchcancel',()=>{start=null});window.addEventListener('resize',draw);
+trip.addEventListener('touchcancel',()=>{if(start!=null&&draggedRoom&&!reduced())travel(Math.round(progress));start=null;draggedRoom=false});window.addEventListener('resize',draw);
 function stepRoom(dir){
  if(changing)return;
  if(main.classList.contains('moving')){travel(dir<0?Math.floor(progress):Math.ceil(progress));return}
